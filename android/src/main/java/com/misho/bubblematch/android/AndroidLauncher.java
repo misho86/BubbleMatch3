@@ -4,12 +4,14 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.RelativeLayout;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.android.AndroidApplication;
 import com.badlogic.gdx.backends.android.AndroidApplicationConfiguration;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.MobileAds;
+import com.misho.bubblematch.AdsController;
 import com.misho.bubblematch.BubbleMatchGame;
 
 public class AndroidLauncher extends AndroidApplication {
@@ -34,6 +36,30 @@ public class AndroidLauncher extends AndroidApplication {
         RelativeLayout layout = new RelativeLayout(this);
 
         BubbleMatchGame game = new BubbleMatchGame();
+        game.setAdsController(new AdsController() {
+            @Override
+            public void showInterstitialAfterLevel() {
+                runOnUiThread(() -> {
+                    if (adsManager != null) {
+                        adsManager.showInterstitial();
+                    }
+                });
+            }
+
+            @Override
+            public void showRewardedForExtraMoves(Runnable onRewardEarned) {
+                runOnUiThread(() -> {
+                    if (adsManager != null) {
+                        adsManager.showRewarded(rewardItem -> {
+                            if (onRewardEarned != null) {
+                                Gdx.app.postRunnable(onRewardEarned);
+                            }
+                        });
+                    }
+                });
+            }
+        });
+
         View gameView = initializeForView(game, configuration);
         layout.addView(gameView);
 
