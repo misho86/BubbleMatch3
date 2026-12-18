@@ -78,6 +78,33 @@ public class BubbleMatchGame extends ApplicationAdapter {
     private Preferences prefs;
     private Vector3 touchPos = new Vector3();
 
+    private AdsController adsController = new AdsController() {
+        @Override
+        public void showInterstitialAfterLevel() {}
+
+        @Override
+        public void showRewardedForExtraMoves(Runnable onRewardEarned) {}
+    };
+
+    private int finishedLevelsCount = 0;
+
+    public void setAdsController(AdsController adsController) {
+        if (adsController != null) {
+            this.adsController = adsController;
+        }
+    }
+
+    public void onLevelFinished() {
+        finishedLevelsCount++;
+        if (finishedLevelsCount % 3 == 0) {
+            adsController.showInterstitialAfterLevel();
+        }
+    }
+
+    public void onRewardButtonClicked(Runnable grantExtraMoves) {
+        adsController.showRewardedForExtraMoves(grantExtraMoves);
+    }
+
     @Override
     public void create() {
         batch = new SpriteBatch();
@@ -229,6 +256,7 @@ public class BubbleMatchGame extends ApplicationAdapter {
             }
         });
     }
+
     private void restartGame() {
         score = 0;
         level = 1;
@@ -443,9 +471,11 @@ public class BubbleMatchGame extends ApplicationAdapter {
                     movesLeft += 10;
                     targetScore += level * 350;
                     sndLevelUp.play(0.7f);
+                    onLevelFinished();
                 } else if (movesLeft <= 0) {
                     isGameOver = true;
                     sndGameOver.play(0.7f);
+                    onLevelFinished();
                 }
             }
         }
@@ -518,8 +548,7 @@ public class BubbleMatchGame extends ApplicationAdapter {
             drawCenteredText(bigFont, "GAME OVER", WORLD_HEIGHT / 2f + 80);
 
             font.setColor(Color.WHITE);
-            
-drawCenteredText(font, "Level: " + level + "  |  Score: " + score, WORLD_HEIGHT / 2f + 15);
+            drawCenteredText(font, "Level: " + level + "  |  Score: " + score, WORLD_HEIGHT / 2f + 15);
 
             font.setColor(Color.CYAN);
             drawCenteredText(font, "High Score: " + highScore, WORLD_HEIGHT / 2f - 25);
@@ -566,7 +595,8 @@ drawCenteredText(font, "Level: " + level + "  |  Score: " + score, WORLD_HEIGHT 
         sndLevelUp = generateWavSound(780, 0.30f, false);
         sndGameOver = generateWavSound(220, 0.40f, false);
     }
-      private Sound generateWavSound(float freq, float durationSec, boolean isNoise) {
+
+    private Sound generateWavSound(float freq, float durationSec, boolean isNoise) {
         int sampleRate = 22050;
         int numSamples = (int) (sampleRate * durationSec);
         byte[] pcm = new byte[numSamples * 2];
@@ -601,43 +631,6 @@ drawCenteredText(font, "Level: " + level + "  |  Score: " + score, WORLD_HEIGHT 
             return null;
         }
     }
-  //   private Sound generateWavSound(float freq, float durationSec, boolean isNoise) {
-  //       int sampleRate = 22050;
-  //       int numSamples = (int) (sampleRate * durationSec);
-  //       byte[] pcm = new byte[numSamples * 2];
-  //       for (int i = 0; i < numSamples; i++) {
-  //           double fade = 1.0 - ((double) i / numSamples);
-  //           double wave = isNoise ? MathUtils.random(-1f, 1f) : Math.sin(2.0 * Math.PI * i * freq / sampleRate);
-  //           short val = (short) (wave * 32767 * 0.4 * fade);
-  //           pcm[i * 2] = (byte) (val & 0xff);
-  //           pcm[i * 2 + 1] = (byte) (val >> 8 & 0xff);
-  //       }
-  //       try {
-  //           ByteArrayOutputStream out = new ByteArrayOutputStream();
-  //           writeString(out, "RIFF");
-  //           writeInt(out, 36 + pcm.length);
-  //           writeString(out, "WAVE");
-  //           writeString(out, "fmt ");
-  //           writeInt(out, 16);
-  //           writeShort(out, (short) 1);
-  //           writeShort(out, (short) 1);
-  //           writeInt(out, sampleRate);
-  //           writeInt(out, sampleRate * 2);
-  //           writeShort(out, (short) 2);
-  //           writeShort(out, (short) 16);
-  //           writeString(out, "data");
-  //           writeInt(out, pcm.length);
-  //           out.write(pcm);
-  //           com.badlogic.gdx.files.FileHandle tempFile = new com.badlogic.gdx.files.FileHandle(java.io.File.createTempFile("sfx", ".wav"));
-  // //          com.badlogic.gdx.files.FileHandle tempFile = com.badlogic.gdx.files.FileHandle.tempFile("sfx");
-  //           tempFile.writeBytes(out.toByteArray(), false);
-  //           Sound s = Gdx.audio.newSound(tempFile);
-  //           tempFile.delete();
-  //           return s;
-  //       } catch (IOException e) {
-  //           return null;
-  //       }
-  //   }
 
     private void writeString(ByteArrayOutputStream out, String s) throws IOException {
         out.write(s.getBytes("UTF-8"));
