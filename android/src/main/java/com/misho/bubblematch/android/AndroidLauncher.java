@@ -14,6 +14,7 @@ import com.misho.bubblematch.BubbleMatchGame;
 
 public class AndroidLauncher extends AndroidApplication {
     private AdView adView;
+    private GameAdsManager adsManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -24,9 +25,16 @@ public class AndroidLauncher extends AndroidApplication {
 
         MobileAds.initialize(this, initializationStatus -> {});
 
+        adsManager = new GameAdsManager(
+                this,
+                GameAdsManager.TEST_INTERSTITIAL_ID,
+                GameAdsManager.TEST_REWARDED_ID
+        );
+
         RelativeLayout layout = new RelativeLayout(this);
 
-        View gameView = initializeForView(new BubbleMatchGame(), configuration);
+        BubbleMatchGame game = new BubbleMatchGame();
+        View gameView = initializeForView(game, configuration);
         layout.addView(gameView);
 
         adView = new AdView(this);
@@ -46,6 +54,10 @@ public class AndroidLauncher extends AndroidApplication {
         adView.loadAd(adRequest);
 
         setContentView(layout);
+    }
+
+    public GameAdsManager getAdsManager() {
+        return adsManager;
     }
 
     @Override
