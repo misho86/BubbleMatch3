@@ -31,6 +31,11 @@ public class BubbleMatchGame extends ApplicationAdapter {
     private static final float BOARD_OFFSET_X = (WORLD_WIDTH - COLS * TILE_SIZE) / 2f;
     private static final float BOARD_OFFSET_Y = 120f; // Място отдолу за банер реклама
 
+    private static final float REWARD_BTN_X = 90f;
+    private static final float REWARD_BTN_Y = WORLD_HEIGHT / 2f - 55f;
+    private static final float REWARD_BTN_W = WORLD_WIDTH - 180f;
+    private static final float REWARD_BTN_H = 54f;
+
     private static final Color[] COLORS = {
         new Color(0.95f, 0.22f, 0.25f, 1f), // Червено
         new Color(0.20f, 0.55f, 0.98f, 1f), // Синьо
@@ -196,6 +201,16 @@ public class BubbleMatchGame extends ApplicationAdapter {
                 viewport.unproject(touchPos);
 
                 if (isGameOver) {
+                    if (touchPos.x >= REWARD_BTN_X && touchPos.x <= REWARD_BTN_X + REWARD_BTN_W
+                            && touchPos.y >= REWARD_BTN_Y && touchPos.y <= REWARD_BTN_Y + REWARD_BTN_H) {
+                        onRewardButtonClicked(() -> {
+                            movesLeft += 5;
+                            isGameOver = false;
+                            selectedRow = -1;
+                            selectedCol = -1;
+                        });
+                        return true;
+                    }
                     restartGame();
                     return true;
                 }
@@ -545,16 +560,22 @@ public class BubbleMatchGame extends ApplicationAdapter {
             batch.setColor(Color.WHITE);
 
             bigFont.setColor(Color.SALMON);
-            drawCenteredText(bigFont, "GAME OVER", WORLD_HEIGHT / 2f + 80);
+            drawCenteredText(bigFont, "GAME OVER", WORLD_HEIGHT / 2f + 105);
 
             font.setColor(Color.WHITE);
-            drawCenteredText(font, "Level: " + level + "  |  Score: " + score, WORLD_HEIGHT / 2f + 15);
+            drawCenteredText(font, "Level: " + level + "  |  Score: " + score, WORLD_HEIGHT / 2f + 40);
 
             font.setColor(Color.CYAN);
-            drawCenteredText(font, "High Score: " + highScore, WORLD_HEIGHT / 2f - 25);
+            drawCenteredText(font, "High Score: " + highScore, WORLD_HEIGHT / 2f + 2);
+
+            // Бутон за реклама с награда (+5 ходове)
+            batch.setColor(0.15f, 0.55f, 0.25f, 1f);
+            batch.draw(pixelTexture, REWARD_BTN_X, REWARD_BTN_Y, REWARD_BTN_W, REWARD_BTN_H);
+            batch.setColor(Color.WHITE);
+            drawCenteredText(font, "Ad: +5 Moves", REWARD_BTN_Y + 36f);
 
             font.setColor(Color.LIGHT_GRAY);
-            drawCenteredText(font, "Tap anywhere to play again", WORLD_HEIGHT / 2f - 85);
+            drawCenteredText(font, "Tap anywhere else to restart", REWARD_BTN_Y - 35f);
         }
 
         batch.end();
